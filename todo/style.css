@@ -1,0 +1,98 @@
+window.onload = function () {
+    loadTasks();
+    startClock();
+};
+
+function addTask() {
+    let text = document.getElementById("taskInput").value.trim();
+    let priority = document.getElementById("priority").value;
+    let date = document.getElementById("dueDate").value;
+
+    if (text === "") {
+        alert("Enter task!");
+        return;
+    }
+
+    createTask(text, priority, date, false);
+    saveTasks();
+
+    document.getElementById("taskInput").value = "";
+}
+
+function createTask(text, priority, date, completed) {
+    let li = document.createElement("li");
+
+    li.classList.add(priority.toLowerCase());
+
+    let span = document.createElement("span");
+    span.innerHTML = `${text} <br><small>${priority} | ${date}</small>`;
+
+    if (completed) span.classList.add("completed");
+
+    span.onclick = function () {
+        span.classList.toggle("completed");
+        saveTasks();
+    };
+
+    let delBtn = document.createElement("button");
+    delBtn.textContent = "X";
+    delBtn.classList.add("delete-btn");
+
+    delBtn.onclick = function () {
+        li.remove();
+        saveTasks();
+    };
+
+    li.appendChild(span);
+    li.appendChild(delBtn);
+
+    document.getElementById("taskList").appendChild(li);
+}
+
+function saveTasks() {
+    let tasks = [];
+
+    document.querySelectorAll("#taskList li").forEach(li => {
+        let span = li.querySelector("span");
+
+        tasks.push({
+            text: span.innerText.split("\n")[0],
+            priority: li.classList[0],
+            date: span.innerText.split("|")[1]?.trim() || "",
+            completed: span.classList.contains("completed")
+        });
+    });
+
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function loadTasks() {
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    tasks.forEach(task => {
+        createTask(task.text, capitalize(task.priority), task.date, task.completed);
+    });
+}
+
+function filterTasks(type) {
+    let tasks = document.querySelectorAll("#taskList li");
+
+    tasks.forEach(task => {
+        let completed = task.querySelector("span").classList.contains("completed");
+
+        if (type === "all") task.style.display = "flex";
+        else if (type === "completed") task.style.display = completed ? "flex" : "none";
+        else task.style.display = !completed ? "flex" : "none";
+    });
+}
+
+function startClock() {
+    setInterval(() => {
+        let now = new Date();
+        document.getElementById("clock").textContent = now.toLocaleTimeString();
+    }, 1000);
+}
+
+function capitalize(word) {
+    return word.charAt(0).toUpperCase() + word.slice(1);
+}
